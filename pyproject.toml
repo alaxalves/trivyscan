@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trivyscan"
+version = "0.1.0"
+description = "A Python package to run Trivy security scans on Docker images, with Trivy downloaded automatically."
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{ name = "Alax Alves", email = "alaxallves@gmail.com" }]
+license = { text = "MIT" }
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.urls]
+Homepage = "https://github.com/alaxalves/trivyscan"
+
+[tool.setuptools.packages.find]
+include = ["trivyscan*"]
+
+[tool.pytest.ini_options]
+testpaths = ["test"]
+python_files = ["*_test.py"]
+pythonpath = ["."]

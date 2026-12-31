@@ -1,10 +1,10 @@
 # trivyscan
 
-**trivyscan** is a Python package that simplifies security scanning of Docker images using [Trivy](https://trivy.dev/latest/). It bundles the Trivy binary, so you don’t need to install Trivy separately.
+**trivyscan** is a Python package that simplifies security scanning of Docker images using [Trivy](https://trivy.dev/latest/). It downloads the right Trivy binary on first use, so you don’t need to install Trivy separately.
 
 ## 🔍 Overview
 
-[Trivy](https://trivy.dev/latest/?utm_source=chatgpt.com) is a comprehensive open-source vulnerability scanner for containers and other artifacts, capable of detecting CVEs and misconfigurations across code repositories, container images, file systems, and more.
+[Trivy](https://trivy.dev/latest/) is a comprehensive open-source vulnerability scanner for containers and other artifacts, capable of detecting CVEs and misconfigurations across code repositories, container images, file systems, and more.
 
 **trivyscan** provides a Python wrapper to interact with Trivy programmatically, enabling integration with your own tools or CI/CD pipelines.
 
@@ -21,27 +21,43 @@ pip install trivyscan
 Basic usage example:
 
 ```python
-from trivyscan import TrivyScan
+from trivyscan import scan
 
-scanner = TrivyScan()
-scanner.scan_image('your-image-name:tag')
+report = scan('your-image-name:tag')
+
+for result in report.get('Results', []):
+    for vuln in result.get('Vulnerabilities', []):
+        print(vuln['VulnerabilityID'], vuln['Severity'], vuln['PkgName'])
 ```
 
-This will run a security scan on the specified Docker image.
+`scan` returns the Trivy JSON report as a dict and also saves it to a file. Options:
+
+| Argument | Default | Description |
+| --- | --- | --- |
+| `cache_dir` | `cache/` | Where Trivy stores its vulnerability database |
+| `output_file` | `scan-results.json` | Where the JSON report is saved |
+| `severity` | `HIGH,CRITICAL` | Comma-separated severities to report |
+| `timeout` | `12m0s` | Trivy timeout |
+
+### The Trivy binary
+
+The first scan downloads a pinned Trivy release from GitHub, verifies its SHA-256 checksum, and keeps it in `~/.cache/trivyscan` (`%LOCALAPPDATA%\trivyscan` on Windows). Linux and macOS (x86-64 and ARM64) and Windows (x86-64) are supported.
+
+To use a Trivy you already have, for example offline, set `TRIVYSCAN_BINARY` to its path.
 
 ## 📁 Project Structure
 
 - `trivyscan/`: Core module containing the logic to run Trivy
 - `test/`: Unit tests for the package
-- `setup.py`: Package installation configuration
-- `requirements.txt`: List of dependencies
+- `pyproject.toml`: Package configuration and dependencies
 
 ## 🧪 Running Tests
 
 Run the tests using:
 
 ```bash
-python -m unittest discover test
+pip install -e '.[test]'
+pytest
 ```
 
 ## 🤝 Contributing

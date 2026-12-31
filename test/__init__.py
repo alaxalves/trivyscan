@@ -1,1 +1,0 @@
-from  .trivyscan_test import *
